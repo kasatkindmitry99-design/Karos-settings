@@ -1,15 +1,23 @@
 #!/bin/bash
 
-# Имя нашего файла скрипта
-SCRIPT_NAME="boss_tk.tcl"
-SCRIPT_PATH="$HOME/$SCRIPT_NAME"
+TARGET_NAME="$1"
 
-PID=$(pgrep -f "$SCRIPT_NAME")
+if [ -z "$TARGET_NAME" ]; then
+    echo "Usage: $0 <script_name>"
+    exit 1
+fi
 
-if [ -n "$PID" ]; then
-    # Если запущен — отправляем сигнал на закрытие (Tcl сам выполнит safe_exit)
-    kill -15 "$PID"
+SCRIPT_PATH="$HOME/$TARGET_NAME"
+
+# Ищем только процессы целевого скрипта, исключая сам toggle.sh
+PIDS=$(pgrep -f "$SCRIPT_PATH" | grep -v "^$$\$")
+
+if [ -n "$PIDS" ]; then
+    kill -15 $PIDS
 else
-    # Если не запущен — открываем
-    "$SCRIPT_PATH" &
+    if [[ "$SCRIPT_PATH" == *.sh ]]; then
+        bash "$SCRIPT_PATH" &
+    else
+        "$SCRIPT_PATH" &
+    fi
 fi
